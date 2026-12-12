@@ -13,7 +13,9 @@ path = "poc/tiffmerge.rs"
 
 [dependencies]
 clap = { version = "4.6.7", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
 terrio = { version = "0.8.0", default-features = false, features = ["geotiff"] }
+toml = "1.2.1"
 
 # Optimise dependencies in debug too (our own code stays debug-friendly)
 # Avoids potential stack overflow errors on Windows
