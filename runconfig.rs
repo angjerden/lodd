@@ -25,7 +25,14 @@ pub struct RunConfig {
     pub input_pattern: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boundary_file: Option<PathBuf>,
+    /// Missing in runconfigs written before the option existed, so it falls back to the default.
+    #[serde(default = "default_h3_resolution")]
+    pub h3_resolution: u8,
     pub geographical_horizontal_crs: String,
+}
+
+fn default_h3_resolution() -> u8 {
+    5
 }
 
 /// Reads the runconfig at `path`. Returns `Ok(None)` if there is no such file.
@@ -83,13 +90,14 @@ pub fn confirm(path: &Path, config: &RunConfig, matches: &ArgMatches) -> bool {
 }
 
 /// Ids of the arguments that are stored in a runconfig.
-const ARGS: [&str; 7] = [
+const ARGS: [&str; 8] = [
     "action",
     "column_order",
     "header_rows",
     "value_separator",
     "input_pattern",
     "boundary_file",
+    "h3_resolution",
     "geographical_horizontal_crs",
 ];
 

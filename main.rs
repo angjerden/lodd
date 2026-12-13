@@ -51,6 +51,10 @@ struct Args {
     #[arg(long)]
     boundary_file: Option<PathBuf>,
 
+    /// H3 resolution (0-15) used to sort the points geographically
+    #[arg(long, default_value_t = 5, value_parser = clap::value_parser!(u8).range(0..=15))]
+    h3_resolution: u8,
+
     /// Geographic horizontal CRS for input (default: ETRS89 / EPSG:4937)
     #[arg(long, default_value = "EPSG:4937")]
     geographical_horizontal_crs: String,
@@ -108,6 +112,7 @@ fn main() -> ExitCode {
             .as_deref()
             .map_or("(none)".into(), |p| p.display().to_string())
     );
+    println!("h3_resolution:               {}", config.h3_resolution);
     println!("geographical_horizontal_crs: {}", config.geographical_horizontal_crs);
     println!();
 
@@ -145,6 +150,7 @@ fn resolve(args: &Args, matches: &ArgMatches, base: Option<RunConfig>) -> RunCon
             value_separator: args.value_separator,
             input_pattern: args.input_pattern.clone(),
             boundary_file: args.boundary_file.clone(),
+            h3_resolution: args.h3_resolution,
             geographical_horizontal_crs: args.geographical_horizontal_crs.clone(),
         };
     };
@@ -167,6 +173,9 @@ fn resolve(args: &Args, matches: &ArgMatches, base: Option<RunConfig>) -> RunCon
     }
     if given("boundary_file") {
         config.boundary_file = args.boundary_file.clone();
+    }
+    if given("h3_resolution") {
+        config.h3_resolution = args.h3_resolution;
     }
     if given("geographical_horizontal_crs") {
         config.geographical_horizontal_crs = args.geographical_horizontal_crs.clone();
