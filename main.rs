@@ -1,3 +1,4 @@
+mod geosort;
 mod runconfig;
 
 use std::path::PathBuf;
@@ -42,7 +43,7 @@ struct Args {
     #[arg(long, default_value = ".")]
     input_dir: PathBuf,
 
-    /// Regex pattern for input file names
+    /// Regex pattern for input file names (case-insensitive)
     #[arg(long, default_value = r".*\.(csv|txt|xyz)$")]
     input_pattern: String,
 
@@ -108,8 +109,20 @@ fn main() -> ExitCode {
             .map_or("(none)".into(), |p| p.display().to_string())
     );
     println!("geographical_horizontal_crs: {}", config.geographical_horizontal_crs);
+    println!();
 
-    ExitCode::SUCCESS
+    let result = match config.action {
+        Action::Sort => geosort::run(&args.input_dir, &config),
+        Action::Noise => Err("the noise action is not implemented yet".into()),
+    };
+
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 /// Combines the settings for this run: the runconfig (if used) as the base,
